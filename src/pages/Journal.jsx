@@ -1,15 +1,37 @@
-import { useState } from 'react'
+import { useState, useRef, useMemo, useCallback } from 'react'
+import JournalCard from '../components/JournalCard.jsx'
 import Decor from '../components/Decor.jsx'
 import FormInput from '../components/FormInput.jsx'
 import { useJournal } from '../context/JournalContext.jsx'
 
 function Journal() {
-  const { entries, loading, error, addEntry, deleteEntry, setError } = useJournal()
+  const { entries, loading, error, addEntry, updateEntry, deleteEntry, setError } = useJournal()
   const [title, setTitle] = useState('')
   const [thoughts, setThoughts] = useState('')
   const [mood, setMood] = useState('calm')
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
+
+  const [editing, setEditing] = useState(null)
+  const [search, setSearch] = useState('')
+  const searchRef = useRef(null)
+  const visible = useMemo(() => entries.filter(entry => entry.title.toLowerCase().includes(search.toLowerCase())), [entries, search])
+
+  const handleEdit = useCallback((entry) => {
+    setEditing(entry.id)
+    setTitle(entry.title)
+    setThoughts(entry.thoughts)
+    setMood(entry.mood)
+    setFormError('')
+    setNotice('')
+  }, [])
+
+  function resetForm() {
+    setEditing(null)
+    setTitle('')
+    setThoughts('')
+    setMood('calm')
+  }
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -27,19 +49,18 @@ function Journal() {
       return
     }
 
-    const saved = addEntry({ title: title.trim(), thoughts: thoughts.trim(), mood })
+    const changes = { title: title.trim(), thoughts: thoughts.trim(), mood }
+    const saved = editing ? updateEntry(editing, changes) : addEntry(changes)
     if (saved) {
-      setTitle('')
-      setThoughts('')
-      setMood('calm')
+      resetForm()
       setNotice('Your reflection has been saved on this device. ✨')
     }
   }
 
-  function handleDelete(id) {
+  const handleDelete = useCallback((id) => {
     setNotice('')
-    deleteEntry(id)
-  }
+    if (deleteEntry(id) && editing === id) resetForm()
+  }, [deleteEntry, editing])
 
   return (
     <div className="page">
@@ -50,7 +71,7 @@ function Journal() {
 
         <div className="journal-layout">
           <form className="about-card journal-form" onSubmit={handleSubmit} noValidate>
-            <h3>Write a reflection</h3>
+            <h3>{editing ? "Edit reflection" : "Write a reflection"}</h3>
             <p className="journal-hint">Your entries are saved in this browser on this device.</p>
 
             <FormInput
@@ -87,28 +108,21 @@ function Journal() {
             {error && <p className="form-error" role="alert">{error}</p>}
             {notice && <p className="form-success" role="status">{notice}</p>}
 
-            <button className="btn btn-primary" type="submit">🌷 Save reflection</button>
+            <button className="btn btn-primary" type="submit">{editing ? "Save changes" : "🌷 Save reflection"}</button>
+            {editing && <button type="button" className="btn" onClick={resetForm}>Cancel edit</button>}
           </form>
 
           <div className="journal-entries">
             <h3>Past reflections</h3>
+            <div className="form-field"><label htmlFor="journal-search">Search by title</label><input id="journal-search" ref={searchRef} value={search} onChange={event => setSearch(event.target.value)} /></div>
+            <button className="btn" onClick={() => { setSearch(''); searchRef.current.focus() }}>Clear search</button>
             {loading ? (
               <p className="journal-empty" role="status">Loading your reflections…</p>
             ) : entries.length === 0 ? (
               <p className="journal-empty">No entries yet. Your first reflection can start here. 🤍</p>
             ) : (
-              entries.map((entry) => (
-                <article className="about-card journal-entry" key={entry.id}>
-                  <div className="journal-entry-top">
-                    <div>
-                      <span className="future-tag">{entry.mood}</span>
-                      <h3>{entry.title}</h3>
-                    </div>
-                    <button className="delete-entry" type="button" onClick={() => handleDelete(entry.id)} aria-label={`Delete ${entry.title}`}>Delete</button>
-                  </div>
-                  <p>{entry.thoughts}</p>
-                  <small>{new Date(entry.createdAt).toLocaleString()}</small>
-                </article>
+              visible.length === 0 ? <p>No matching reflections.</p> : visible.map(entry => (
+                <JournalCard key={entry.id} entry={entry} onEdit={handleEdit} onDelete={handleDelete} />
               ))
             )}
           </div>

@@ -44,12 +44,16 @@ export function JournalProvider({ children }) {
     ])
   }
 
+  function updateEntry(id, changes) {
+    return saveEntries(entries.map(entry => entry.id === id ? { ...entry, ...changes } : entry))
+  }
+
   function deleteEntry(id) {
     return saveEntries(entries.filter((entry) => entry.id !== id))
   }
 
   return (
-    <JournalContext.Provider value={{ entries, loading, error, addEntry, deleteEntry, setError }}>
+    <JournalContext.Provider value={{ entries, loading, error, addEntry, updateEntry, deleteEntry, setError }}>
       {children}
     </JournalContext.Provider>
   )
