@@ -42,6 +42,7 @@ function Navbar() {
           </NavLink>
         </li>
 
+        <li><NavLink to="/wellness">Wellness</NavLink></li>
         {currentUser ? (
           <>
             <li>
@@ -51,8 +52,8 @@ function Navbar() {
             </li>
 
             <li>
-              <NavLink to="/profile" className={({ isActive }) => isActive ? 'active' : ''}>
-                Profile
+              <NavLink to="/dashboard" className={({ isActive }) => isActive ? 'active' : ''}>
+                Dashboard
               </NavLink>
             </li>
 
