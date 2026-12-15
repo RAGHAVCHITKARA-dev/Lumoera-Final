@@ -1,4 +1,3 @@
-
 :root {
   --cream: #fdf6ec;
   --white: #fffdfa;
@@ -776,4 +775,54 @@ a {
   .journal-layout {
     grid-template-columns: 1fr;
   }
+}
+
+/* Final evaluation additions: native responsive grid and controls. */
+.extra-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:16px 0; }
+.extra-actions a { text-decoration:underline; }
+.wellness-grid { display:grid; grid-template-columns:1fr; gap:16px; margin:24px 0; }
+@media (min-width:700px) { .wellness-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.mood-meter { margin:12px 0; }
+.mood-meter meter { display:block; width:100%; height:20px; }
+.wellness-quote { max-width:680px; margin:24px auto; text-align:center; }
+.wellness-quote blockquote { margin:20px 0; font-size:1.3rem; }
+.wellness-quote footer { margin-top:12px; font-size:1rem; }
+.nav-links { flex-wrap:wrap; gap:16px; }
+.navbar { flex-wrap:wrap; gap:12px; }
+.journal-entry p { overflow-wrap:anywhere; white-space:pre-wrap; }
+:focus-visible { outline:2px solid var(--rose-deep); outline-offset:3px; }
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #8b7898;
+  cursor: pointer;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle:hover {
+  color: #554461;
+}
+
+.password-toggle:focus-visible {
+  outline: 2px solid #8b7898;
+  border-radius: 5px;
 }

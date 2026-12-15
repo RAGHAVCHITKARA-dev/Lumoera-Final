@@ -55,7 +55,7 @@ function Auth({ mode }) {
           <p className="section-sub">{isSignup ? 'A little space that belongs to you.' : 'Your reflections are waiting for you.'}</p>
 
           {isSignup && <FormInput id="auth-name" label="Your name" value={name} onChange={setName} placeholder="How should we call you?" required />}
-          <FormInput id="auth-email" label="Email address" value={email} onChange={setEmail} placeholder="you@example.com" required />
+          <FormInput id="auth-email" label="Email address" value={email} onChange={setEmail} placeholder="you@example.com" type="email" autoComplete="email" required />
           <FormInput id="auth-password" label="Password" value={password} onChange={setPassword} placeholder="At least 6 characters" type="password" required />
 
           {error && <p className="form-error" role="alert">{error}</p>}

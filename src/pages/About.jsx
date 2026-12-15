@@ -1,57 +1,75 @@
+import { useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Decor from '../components/Decor.jsx'
+import FormInput from '../components/FormInput.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 
-const upcoming = [
-  '📊 Mood Analytics',
-  '🗂 Journal History',
-  '🆘 SOS Button',
-  '📞 Emergency Contacts',
-  '🔔 Gentle Reminders',
-]
+function Auth({ mode }) {
+  const isSignup = mode === 'signup'
+  const { currentUser, authLoading, signUp, logIn } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
 
-function About() {
+  if (authLoading) return <p className="auth-loading">Loading your account…</p>
+  if (currentUser) return <Navigate to="/profile" replace />
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+
+    if (isSignup && name.trim().length < 2) {
+      setError('Please enter a name with at least 2 characters.')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (password.length < 6) {
+      setError('Password must contain at least 6 characters.')
+      return
+    }
+
+    const result = isSignup
+      ? signUp({ name, email, password })
+      : logIn({ email, password })
+
+    if (!result.success) {
+      setError(result.message)
+      return
+    }
+    navigate(location.state?.from || '/profile', { replace: true })
+  }
+
   return (
     <div className="page">
       <Decor />
+      <section className="section container auth-section">
+        <form className="about-card auth-card" onSubmit={handleSubmit} noValidate>
+          <p className="auth-kicker">✿ Lumeora personal space</p>
+          <h2 className="section-title">{isSignup ? 'Create your account' : 'Welcome back'}</h2>
+          <p className="section-sub">{isSignup ? 'A little space that belongs to you.' : 'Your reflections are waiting for you.'}</p>
 
-      <section className="section container" style={{ paddingTop: 60 }}>
-        <h2 className="section-title">About Lumeora</h2>
-        <p className="section-sub">a little light, always within reach</p>
+          {isSignup && <FormInput id="auth-name" label="Your name" value={name} onChange={setName} placeholder="How should we call you?" required />}
+          <FormInput id="auth-email" label="Email address" value={email} onChange={setEmail} placeholder="you@example.com" type="email" autoComplete="email" required />
+          <FormInput id="auth-password" label="Password" value={password} onChange={setPassword} placeholder="At least 6 characters" type="password" required />
 
-        <div className="about-card">
-          <h3>What is Lumeora?</h3>
-          <p>
-            Lumeora is a cozy mental wellness companion built for the quiet moments —
-            when stress creeps in, anxiety gets loud, a panic wave hits, or your thoughts
-            just won’t stop spinning. It’s not a replacement for therapy or professional
-            help, but a soft, private space to pause, breathe and check in with yourself.
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="btn btn-primary auth-submit" type="submit">{isSignup ? 'Create demo account' : 'Log in'}</button>
+          <p className="auth-switch">
+            {isSignup ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <Link to={isSignup ? '/login' : '/signup'}>{isSignup ? 'Log in' : 'Sign up'}</Link>
           </p>
-        </div>
-
-        <div className="about-card">
-          <h3>What can you do here?</h3>
-          <p>
-            Track how you feel on the <b>Mood</b> page, follow a calming rhythm on the
-            <b> Breathing</b> page, and pour your thoughts into a dreamy scrapbook-style
-            <b> Journal</b>. The Home page ties it all together with a short guided flow
-            that responds to how you’re feeling in the moment.
-          </p>
-        </div>
-
-        <div className="about-card">
-          <h3>Coming soon 🌱</h3>
-          <p>These features are being designed for a future version of Lumeora:</p>
-
-          <div>
-            {upcoming.map((item) => (
-              <span key={item} className="future-tag">
-                {item}
-              </span>
-            ))}
-          </div>
-        </div>
+          
+        </form>
       </section>
     </div>
   )
 }
 
-export default About
+export default Auth
+
